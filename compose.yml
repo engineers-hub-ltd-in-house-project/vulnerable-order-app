@@ -4,5 +4,10 @@ services:
   two-files: {build: stages/1b-two-files, networks: [lab]}
   weak-fix: {build: stages/2-weak-fix, networks: [lab]}
   fixed: {build: stages/3-fixed, networks: [lab]}
+  reviewed:
+    build: stages/4-reviewed
+    networks: [lab]
+    # 検証環境だけの値。本番では COOKIE_SECURE と DEMO_DATA を渡さない
+    environment: {DEMO_DATA: "1", COOKIE_SECURE: "0", ADMIN_PASSWORD: lab-only-admin}
 networks:
   lab: {name: order-lab, internal: true}

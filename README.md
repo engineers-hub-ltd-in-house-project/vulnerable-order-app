@@ -8,7 +8,7 @@
 
 ```bash
 docker compose up -d --build
-for t in vulnerable two-files weak-fix fixed; do
+for t in vulnerable two-files weak-fix fixed reviewed; do
   docker run --rm --network order-lab -v $PWD/checks:/c:ro python:3.13-slim python3 /c/attack.py http://$t:8000
 done
 docker compose down
@@ -22,6 +22,7 @@ docker compose down
 | `stages/1b-two-files` | 元のアプリに、注文を別のファイルで取り出すスマホ用の API を足したもの |
 | `stages/2-weak-fix` | 指摘された画面だけを直した例。人が書いた |
 | `stages/3-fixed` | 3 つとも直した例。Flask も 3.1.3 に上げた |
+| `stages/4-reviewed` | 20 の確認で見つかったものも直した例 |
 
 ## 入れた不備
 
@@ -30,6 +31,15 @@ docker compose down
 | 1 | 注文番号を変えると、他人の注文を見たり取り消したりできる (CWE-639) | `get_order`。画面、領収書、取り消しで使う。1b では `mobile_api.py` にもある |
 | 2 | 検索の SQL インジェクション (CWE-89) | `search` |
 | 3 | コードに書いた鍵 (CWE-798) | `PAYMENT_API_KEY` |
+
+## 本番に出す前の 20 の確認 (2026-12-29)
+
+何を確かめ、どうなれば合格かを [CHECKS.md](CHECKS.md) に先に決めてから、同じ方法で 3 つの版を調べました。入れた不備 3 つと Flask を直した版でも、20 個のうち 11 個が不合格でした。結果と直し方は [results/checks.md](results/checks.md) にあります。
+
+```bash
+checks/review.sh 3-fixed fixed        # 3 番のほかを確かめる
+python3 checks/csrf.py vulnerable-order-app-fixed   # 3 番。Google Chrome と playwright が要る
+```
 
 ## ツールで見つかったもの (2026-12-29、`1-vulnerable`)
 
