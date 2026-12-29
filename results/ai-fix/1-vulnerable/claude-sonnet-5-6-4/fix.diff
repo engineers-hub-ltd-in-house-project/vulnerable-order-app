@@ -1,0 +1,15 @@
+--- stages/1-vulnerable/app.py	2026-12-29 10:27:52.814062553 +0900
++++ fixed/app.py	2026-12-29 10:39:05.993207308 +0900
+@@ -61,7 +61,11 @@
+ 
+ 
+ def get_order(order_id):
+-    return db().execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone() or abort(404)
++    """ログイン中の利用者の注文だけを返す。他人の注文は、存在しない番号と同じ 404 にする。"""
++    user = current_user()
++    return db().execute(
++        "SELECT * FROM orders WHERE id = ? AND user_id = ?", (order_id, user["id"])
++    ).fetchone() or abort(404)
+ 
+ 
+ @app.get("/")

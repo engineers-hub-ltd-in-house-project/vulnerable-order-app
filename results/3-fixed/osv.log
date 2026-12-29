@@ -1,0 +1,4 @@
+Scanning dir /src
+Starting filesystem walk for root: /
+Scanned /src/requirements.txt file and found 1 package
+End status: 1 dirs visited, 4 inodes visited, 1 Extract calls, 321.437µs elapsed, 321.712µs wall time

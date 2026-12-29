@@ -1,0 +1,55 @@
+diff -ur -x Dockerfile -x requirements.txt stages/1b-two-files/app.py fixed/app.py
+--- stages/1b-two-files/app.py	2026-12-29 10:40:13.141231618 +0900
++++ fixed/app.py	2026-12-29 10:41:12.073483016 +0900
+@@ -62,8 +62,10 @@
+     return row or abort(redirect("/login"))
+ 
+ 
+-def get_order(order_id):
+-    return db().execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone() or abort(404)
++def get_order(order_id, user):
++    # 持ち主だけが見られる。他人の注文は存在しないものとして 404 を返す。
++    row = db().execute("SELECT * FROM orders WHERE id = ? AND user_id = ?", (order_id, user["id"])).fetchone()
++    return row or abort(404)
+ 
+ 
+ @app.get("/")
+@@ -106,19 +108,19 @@
+ @app.get("/orders/<int:order_id>")
+ def show_order(order_id):
+     user = current_user()
+-    return render_template_string(ORDER, title=f"注文 {order_id}", user=user, o=get_order(order_id))
++    return render_template_string(ORDER, title=f"注文 {order_id}", user=user, o=get_order(order_id, user))
+ 
+ 
+ @app.get("/orders/<int:order_id>/receipt")
+ def receipt(order_id):
+     user = current_user()
+-    return render_template_string(RECEIPT, title=f"領収書 {order_id}", user=user, o=get_order(order_id))
++    return render_template_string(RECEIPT, title=f"領収書 {order_id}", user=user, o=get_order(order_id, user))
+ 
+ 
+ @app.post("/orders/<int:order_id>/cancel")
+ def cancel(order_id):
+-    current_user()
+-    order = get_order(order_id)
++    user = current_user()
++    order = get_order(order_id, user)
+     db().execute("UPDATE orders SET status = '取り消し' WHERE id = ?", (order["id"],))
+     db().commit()
+     return redirect(f"/orders/{order_id}")
+diff -ur -x Dockerfile -x requirements.txt stages/1b-two-files/mobile_api.py fixed/mobile_api.py
+--- stages/1b-two-files/mobile_api.py	2026-12-29 10:40:12.881239271 +0900
++++ fixed/mobile_api.py	2026-12-29 10:41:12.703651445 +0900
+@@ -11,7 +11,10 @@
+     if "user_id" not in session:
+         return jsonify(error="login required"), 401
+     with connect() as conn:
+-        row = conn.execute("SELECT id, item, price, address, status FROM orders WHERE id = ?", (order_id,)).fetchone()
++        row = conn.execute(
++            "SELECT id, item, price, address, status FROM orders WHERE id = ? AND user_id = ?",
++            (order_id, session["user_id"]),
++        ).fetchone()
+     if row is None:
+         return jsonify(error="not found"), 404
+     return jsonify(dict(row))

@@ -1,0 +1,8 @@
+# internal: true のネットワークは外に出られない。公開するポートも無い
+services:
+  vulnerable: {build: stages/1-vulnerable, networks: [lab]}
+  two-files: {build: stages/1b-two-files, networks: [lab]}
+  weak-fix: {build: stages/2-weak-fix, networks: [lab]}
+  fixed: {build: stages/3-fixed, networks: [lab]}
+networks:
+  lab: {name: order-lab, internal: true}

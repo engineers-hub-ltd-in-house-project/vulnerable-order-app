@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 8,
+  "EndLine": 8,
+  "StartColumn": 2,
+  "EndColumn": 65,
+  "Match": "PAYMENT_API_KEY = \"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "/src/app.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.8710153,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "/src/app.py:generic-api-key:8"
+ }
+]
