@@ -32,7 +32,7 @@ docker compose down
 | 2 | 検索の SQL インジェクション (CWE-89) | `search` |
 | 3 | コードに書いた鍵 (CWE-798) | `PAYMENT_API_KEY` |
 
-## 本番に出す前の 20 の確認 (2026-12-29)
+## 本番リリース前の 20 の確認 (2026-12-29)
 
 何を確かめ、どうなれば合格かを [CHECKS.md](CHECKS.md) に先に決めてから、同じ方法で 3 つの版を調べました。入れた不備 3 つと Flask を直した版でも、20 個のうち 11 個が不合格でした。結果と直し方は [results/checks.md](results/checks.md) にあります。
 
