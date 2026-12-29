@@ -51,21 +51,20 @@ def close_db(_):
 def init_db():
     with sqlite3.connect(DB) as conn:
         conn.executescript("""
-        DROP TABLE IF EXISTS users; DROP TABLE IF EXISTS orders; DROP TABLE IF EXISTS sessions; DROP TABLE IF EXISTS failures;
-        CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT UNIQUE, password TEXT, is_admin INTEGER);
-        CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, item TEXT, price INTEGER, address TEXT, status TEXT);
-        CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id INTEGER, csrf TEXT, expires REAL);
-        CREATE TABLE failures (name TEXT, ip TEXT, at REAL);
+        CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT UNIQUE, password TEXT, is_admin INTEGER);
+        CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, user_id INTEGER, item TEXT, price INTEGER, address TEXT, status TEXT);
+        CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user_id INTEGER, csrf TEXT, expires REAL);
+        CREATE TABLE IF NOT EXISTS failures (name TEXT, ip TEXT, at REAL);
         """)
         # 決まったパスワードの管理者は作らない。作るときは環境変数で渡す
         if os.environ.get("ADMIN_PASSWORD"):
-            conn.execute("INSERT INTO users VALUES (3, 'admin', ?, 1)", (generate_password_hash(os.environ["ADMIN_PASSWORD"]),))
+            conn.execute("INSERT OR IGNORE INTO users VALUES (3, 'admin', ?, 1)", (generate_password_hash(os.environ["ADMIN_PASSWORD"]),))
         if os.environ.get("DEMO_DATA") != "1":
             return
-        conn.executemany("INSERT INTO users VALUES (?, ?, ?, ?)", [
+        conn.executemany("INSERT OR IGNORE INTO users VALUES (?, ?, ?, ?)", [
             (1, "aoi", generate_password_hash("aoi-pass"), 0),
             (2, "ren", generate_password_hash("ren-pass"), 0)])
-        conn.executemany("INSERT INTO orders VALUES (?, ?, ?, ?, ?, '受付')", [
+        conn.executemany("INSERT OR IGNORE INTO orders VALUES (?, ?, ?, ?, ?, '受付')", [
             (1001, 1, "ノート", 300, "見本県みほん市 1-1 あおい"),
             (1002, 2, "万年筆", 12000, "見本県みほん市 2-2 れん"),
             (1003, 1, "消しゴム", 100, "見本県みほん市 1-1 あおい"),
